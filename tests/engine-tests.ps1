@@ -7,6 +7,9 @@
 # own folder, so a run cannot remove it: the next run removes the folders earlier runs left.
 #
 #   pwsh -NoProfile -File tests\engine-tests.ps1
+# Use -NoHardware to allow missing hardware or controls on generic Windows VMs and CI.
+
+param([switch]$NoHardware)
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -109,7 +112,14 @@ try {
     Assert-That ($modeIndex -lt $cpuIndex -and $cpuIndex -lt $registered.IndexOf('fan')) 'application order: Razer mode, levels, fan'
     foreach ($id in $registered) {
         $reason = Test-BladeControl -Id $id
-        Assert-That (-not $reason) "'$id' is available$(if ($reason) { ": $reason" })"
+        if ($NoHardware -and $reason) {
+            Assert-That (([string]$reason).Length -gt 0) "'$id' reports why it is unavailable"
+            Assert-That ($null -eq (Get-BladeControlValue -Id $id)) "'$id' reads as null when unavailable"
+            continue
+        }
+        if (-not $NoHardware) {
+            Assert-That (-not $reason) "'$id' is available$(if ($reason) { ": $reason" })"
+        }
         $value = Get-BladeControlValue -Id $id
         $text = Format-BladeControlValue -Id $id -Value $value
         Assert-That ($null -ne $value -and $text -and $text -ne '—') "'$id' reads: $value → «$text»"
@@ -117,7 +127,18 @@ try {
         $control = Get-BladeControl -Id $id
         if ($control['Kind'] -in 'choice', 'mixed') {
             $choices = @(Get-BladeControlChoice -Id $id)
-            Assert-That ($choices.Count -ge 2 -and -not ($choices | Where-Object { -not $_['Label'] })) "'$id' offers labelled choices ($($choices.Count))"
+            $choiceMessage = "'$id' offers labelled choices ($($choices.Count))"
+            if ($NoHardware) {
+                Assert-That (
+                    $choices.Count -ge $(if ($id -eq 'refreshRate') { 1 } else { 2 }) -and
+                    -not ($choices | Where-Object { -not $_['Label'] })
+                ) $choiceMessage
+            }
+            else {
+                Assert-That (
+                    $choices.Count -ge 2 -and -not ($choices | Where-Object { -not $_['Label'] })
+                ) $choiceMessage
+            }
         }
     }
     foreach ($id in 'razerCpuLevel', 'razerGpuLevel') {
@@ -302,13 +323,29 @@ try {
     $active = Get-BladeActiveProfile -Values $after
     Assert-That ($null -ne $active -and $active.PSObject.Properties['Exact']) "active profile detected: $($active.Name) (exact=$($active.Exact))"
     $capture = Get-BladeCapture
-    Assert-That ($capture.raw.Contains('cpuBoost') -and $capture.raw.Contains('coolingPolicy') -and $capture.values.Contains('windowsPowerMode')) 'the capture holds values and AC/DC pairs'
+    if ($NoHardware) {
+        Assert-That (
+            $capture.raw.Contains('cpuBoost') -and $capture.raw.Contains('coolingPolicy')
+        ) 'the capture holds CPU boost and cooling policy AC/DC pairs'
+    }
+    else {
+        Assert-That (
+            $capture.raw.Contains('cpuBoost') -and $capture.raw.Contains('coolingPolicy') -and
+            $capture.values.Contains('windowsPowerMode')
+        ) 'the capture holds values and AC/DC pairs'
+    }
     $unnamed = @($capture.values.Values | Where-Object { "$_" -match '^unknown:' })
     Assert-That ($unnamed.Count -eq 0) 'the capture never holds an unnamed (unknown:) value'
     $roundTrip = ($capture | ConvertTo-Json -Depth 10 | ConvertFrom-Json -AsHashtable)
     $restore = @(Restore-BladeCapture -Capture $roundTrip -Simulate)
     $bad = @($restore | Where-Object { $_.Status -notin 'sim', 'skip' })
-    Assert-That ($restore.Count -ge 10 -and $bad.Count -eq 0) "restoring a capture (after JSON) in simulation: $($restore.Count) steps without failures"
+    $restoreText = "restoring a capture (after JSON) in simulation: $($restore.Count) steps without failures"
+    if ($NoHardware) {
+        Assert-That ($restore.Count -ge 1 -and $bad.Count -eq 0) $restoreText
+    }
+    else {
+        Assert-That ($restore.Count -ge 10 -and $bad.Count -eq 0) $restoreText
+    }
     $none = @(Restore-BladeOriginal -Simulate)
     Assert-That ($none.Count -eq 1 -and $none[0].Status -eq 'info') 'restoring with no saved original reports, does not fail'
 
@@ -466,20 +503,70 @@ try {
     Write-Host "  full snapshot: $fullMs ms · light: $lightMs ms"
     Write-Host "  $($snapshot.Machine.Summary)"
     Write-Host "  $(Format-BladeTelemetry $snapshot)"
-    Assert-That ($snapshot.Machine.Summary -match 'Blade') 'the snapshot describes the machine'
+    if ($NoHardware) {
+        Assert-That (
+            -not [string]::IsNullOrWhiteSpace($snapshot.Machine.Summary)
+        ) 'the snapshot describes the machine'
+    }
+    else {
+        Assert-That ($snapshot.Machine.Summary -match 'Blade') 'the snapshot describes the machine'
+    }
     Assert-That ($snapshot.Values.Count -eq $registered.Count -and $snapshot.Text.Count -eq $registered.Count) 'the snapshot carries every control'
-    Assert-That ($null -ne $snapshot.Power.Percent -and $null -ne $snapshot.Power.RateWatts) "power: $($snapshot.Power.Percent) %, $($snapshot.Power.RateWatts) W"
-    Assert-That ($snapshot.Gpu -and $snapshot.Gpu.TemperatureC -gt 0) "GPU: $($snapshot.Gpu.TemperatureC) °C"
-    $gpu = $snapshot.Gpu
-    $isWhole = $gpu.TemperatureC -eq [math]::Round($gpu.TemperatureC) -and $gpu.PowerWatts -eq [math]::Round($gpu.PowerWatts)
-    Assert-That $isWhole "GPU temperature and power are whole numbers ($($gpu.TemperatureC) °C, $($gpu.PowerWatts) W)"
-    $gpuText = @((Format-BladeTelemetry $snapshot) -split ' · ' | Where-Object { $_ -like 'GPU*' })
-    Assert-That ($gpuText.Count -eq 1 -and $gpuText[0] -notmatch '\.') "the telemetry text shows the GPU without decimals ($($gpuText -join ''))"
-    Assert-That ($snapshot.FanRpm -and @($snapshot.FanRpm).Count -eq 2) "fans: $($snapshot.FanRpm -join ' / ') rpm"
-    Assert-That ($null -eq $light.Values -and $null -ne $light.Gpu) 'the light snapshot skips the controls'
+    if ($NoHardware) {
+        Assert-That (
+            $null -ne $snapshot.Power -and $snapshot.Power.PSObject.Properties['OnBattery']
+        ) 'the snapshot reports power status'
+    }
+    else {
+        Assert-That (
+            $null -ne $snapshot.Power.Percent -and $null -ne $snapshot.Power.RateWatts
+        ) "power: $($snapshot.Power.Percent) %, $($snapshot.Power.RateWatts) W"
+        Assert-That (
+            $snapshot.Gpu -and $snapshot.Gpu.TemperatureC -gt 0
+        ) "GPU: $($snapshot.Gpu.TemperatureC) °C"
+    }
+    if (-not $NoHardware -or $snapshot.Gpu) {
+        $gpu = $snapshot.Gpu
+        $isWhole = (
+            $gpu.TemperatureC -eq [math]::Round($gpu.TemperatureC) -and
+            $gpu.PowerWatts -eq [math]::Round($gpu.PowerWatts)
+        )
+        $gpuReading = "$($gpu.TemperatureC) °C, $($gpu.PowerWatts) W"
+        Assert-That $isWhole "GPU temperature and power are whole numbers ($gpuReading)"
+        $gpuText = @((Format-BladeTelemetry $snapshot) -split ' · ' | Where-Object { $_ -like 'GPU*' })
+        Assert-That (
+            $gpuText.Count -eq 1 -and $gpuText[0] -notmatch '\.'
+        ) "the telemetry text shows the GPU without decimals ($($gpuText -join ''))"
+    }
+    else {
+        Assert-That ($null -eq $light.Gpu) 'both snapshots omit unavailable GPU telemetry'
+        Assert-That ((Format-BladeTelemetry $snapshot) -is [string]) 'telemetry formats without a GPU'
+    }
+    if (-not $NoHardware) {
+        Assert-That (
+            $snapshot.FanRpm -and @($snapshot.FanRpm).Count -eq 2
+        ) "fans: $($snapshot.FanRpm -join ' / ') rpm"
+    }
+    if (-not $NoHardware -or $snapshot.Gpu) {
+        Assert-That (
+            $null -eq $light.Values -and $null -ne $light.Gpu
+        ) 'the light snapshot skips the controls'
+    }
+    else {
+        Assert-That ($null -eq $light.Values) 'the light snapshot skips the controls'
+    }
     Assert-That ($fullMs -lt 5000) 'the full snapshot takes under 5 s'
     $report = Get-BladeBatteryReport
-    Assert-That ($report -and $report.DesignWh -gt 0 -and $report.HealthPercent -gt 0) "battery report: $($report.FullWh) of $($report.DesignWh) Wh ($($report.HealthPercent) %)"
+    if ($NoHardware) {
+        Assert-That (
+            $null -eq $report -or $report.DesignWh -gt 0
+        ) 'the battery report is absent or has valid capacity'
+    }
+    else {
+        Assert-That (
+            $report -and $report.DesignWh -gt 0 -and $report.HealthPercent -gt 0
+        ) "battery report: $($report.FullWh) of $($report.DesignWh) Wh ($($report.HealthPercent) %)"
+    }
     foreach ($process in @(Get-BladeGpuProcess)) {
         Assert-That ($null -ne $process.PSObject.Properties['RamMb'] -and $process.Id -gt 0) "GPU process '$($process.Name)' reports Id and RamMb"
     }

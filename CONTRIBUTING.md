@@ -36,6 +36,8 @@ pwsh -NoProfile -File tests/menu-smoke.ps1
 The engine suite isolates its data and uses fake controls for writes. The menu suite supplies the simulation
 flag and a fresh data directory to each child process.
 
+For generic Windows VMs and CI, run `pwsh -NoProfile -File tests/engine-tests.ps1 -NoHardware`.
+
 Run the UI gallery in a fresh PowerShell session. Clear the variant variables between runs so each
 invocation exercises one mode.
 

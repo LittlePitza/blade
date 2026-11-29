@@ -40,7 +40,7 @@ jobs:
           }
 
       - name: Engine tests
-        run: pwsh -NoProfile -File tests/engine-tests.ps1
+        run: pwsh -NoProfile -File tests/engine-tests.ps1 -NoHardware
 
       - name: UI tests across terminal variants
         run: |
