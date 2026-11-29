@@ -1,0 +1,7 @@
+*.tmp
+*.invalido
+*.log
+HANDOFF.md
+docs/stage.ps1.reference
+.DS_Store
+Thumbs.db
