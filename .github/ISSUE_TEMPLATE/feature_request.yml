@@ -1,0 +1,31 @@
+name: Feature request
+description: Propose an improvement to Blade.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use the Security policy's private reporting route for vulnerabilities and hardware-safety issues.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe your workflow and where the current behaviour gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: Describe what you would expect from the CLI or menu, including behaviour under `-simular`.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or workarounds
+      description: List settings, profiles, or commands you have considered.
+  - type: textarea
+    id: context
+    attributes:
+      label: Environment and supporting evidence
+      description: Share `blade -version`, the PowerShell version, and redacted `blade -doctor` output if relevant.

@@ -1,0 +1,69 @@
+name: CI
+
+'on':
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check PowerShell syntax
+        run: |
+          $parseErrors = foreach ($scriptFile in Get-ChildItem -Recurse -File -Filter '*.ps1') {
+              $tokens = $null
+              $errors = $null
+              [void][System.Management.Automation.Language.Parser]::ParseFile(
+                  $scriptFile.FullName, [ref]$tokens, [ref]$errors
+              )
+              foreach ($parseError in $errors) {
+                  $path = Resolve-Path -LiteralPath $scriptFile.FullName -Relative
+                  $line = $parseError.Extent.StartLineNumber
+                  $column = $parseError.Extent.StartColumnNumber
+                  '{0}:{1}:{2} {3}' -f $path, $line, $column, $parseError.Message
+              }
+          }
+          if ($parseErrors) {
+              $parseErrors | Write-Host
+              throw 'PowerShell syntax validation failed.'
+          }
+
+      - name: Engine tests
+        run: pwsh -NoProfile -File tests/engine-tests.ps1
+
+      - name: UI tests across terminal variants
+        run: |
+          $variants = [ordered]@{
+              default = @{}
+              'no-color' = @{ NO_COLOR = '1' }
+              ascii = @{ BLADE_UI_ASCII = '1' }
+              narrow = @{ BLADE_UI_WIDTH = '72' }
+              wide = @{ BLADE_UI_WIDTH = '110' }
+          }
+          $failed = [System.Collections.Generic.List[string]]::new()
+          foreach ($variant in $variants.GetEnumerator()) {
+              Remove-Item Env:NO_COLOR, Env:BLADE_UI_ASCII, Env:BLADE_UI_WIDTH -ErrorAction SilentlyContinue
+              foreach ($override in $variant.Value.GetEnumerator()) {
+                  Set-Item -LiteralPath "Env:$($override.Key)" -Value $override.Value
+              }
+              Write-Host "UI variant: $($variant.Key)"
+              pwsh -NoProfile -File tests/ui-demo.ps1
+              if ($LASTEXITCODE -ne 0) { $failed.Add($variant.Key) }
+          }
+          if ($failed) {
+              throw "UI variants failed: $($failed -join ', ')"
+          }
+
+      - name: Menu smoke tests
+        run: pwsh -NoProfile -File tests/menu-smoke.ps1

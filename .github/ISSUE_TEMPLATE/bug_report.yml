@@ -1,0 +1,60 @@
+name: Bug report
+description: Report an unexpected result in Blade.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For hardware-safety or security issues, follow the repository's Security policy.
+        Remove personal data, machine-specific paths, and credentials from pasted output.
+  - type: input
+    id: blade-version
+    attributes:
+      label: Blade version
+      description: Paste the output of `blade -version`.
+    validations:
+      required: true
+  - type: input
+    id: powershell-version
+    attributes:
+      label: PowerShell version
+      description: Run `$PSVersionTable.PSVersion` in the shell where the issue occurs.
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Windows version and hardware model
+      placeholder: Windows 11, Razer Blade 14 (2021 · RZ09-0370)
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include the command or menu path, relevant settings, and whether you were on AC or battery.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and observed behaviour
+      description: Include any error text or exit code.
+    validations:
+      required: true
+  - type: dropdown
+    id: simulation
+    attributes:
+      label: Does it reproduce with -simular?
+      options:
+        - "Yes"
+        - "No"
+        - Could not test safely
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Diagnostics
+      description: Paste relevant, redacted output from `blade -doctor`, or explain why it is unavailable.
+    validations:
+      required: true
