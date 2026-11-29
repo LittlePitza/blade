@@ -1,169 +1,264 @@
-# blade
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/banner-light.svg">
+    <img src="docs/assets/banner-light.svg" width="1200" alt="BLADE v1.1 · Console Control Centre for Razer Blade 14">
+  </picture>
+</p>
 
-Console control centre for the **Razer Blade 14 (2021, RZ09-0370)**: performance profiles,
-fans, display, Windows power, NVIDIA GPU and battery from `cmd` or PowerShell, without
-depending on Razer Synapse. The interface and its messages are in Spanish.
+<p align="center"><strong>Switch profiles, tune hardware, and verify what the machine actually applied.</strong></p>
 
-```
-blade -config
-```
+<p align="center">
+  <img alt="Platform: Windows 10/11" src="https://img.shields.io/badge/Windows-10%2F11-8DB9DA?style=flat-square">
+  <img alt="Runtime: PowerShell 7+" src="https://img.shields.io/badge/PowerShell-7%2B-8DB9DA?style=flat-square">
+  <img alt="Hardware: Razer Blade 14 RZ09-0370"
+    src="https://img.shields.io/badge/Razer%20Blade%2014-RZ09--0370-44D62C?style=flat-square">
+  <img alt="Version: v1.1.0" src="https://img.shields.io/badge/blade-v1.1.0-44D62C?style=flat-square">
+  <img alt="Privileges: No Admin Required"
+    src="https://img.shields.io/badge/Privileges-No%20Admin%20Required-6FD35B?style=flat-square">
+  <img alt="Tests: 842+ automated checks"
+    src="https://img.shields.io/badge/Tests-842%2B%20automated%20checks-6FD35B?style=flat-square">
+</p>
 
-## Installation
+<p align="center">
+  <a href="#quick-start--installation">Quick Start</a> ·
+  <a href="#profiles">Profiles</a> ·
+  <a href="#razer-synapse-guardian--amd">Guardian &amp; Synapse</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#configuration-v2">Configuration</a> ·
+  <a href="#testing">Testing</a> ·
+  <a href="#documentation">Docs</a>
+</p>
 
-Requires PowerShell 7 (`pwsh`). No administrator rights needed.
+<p align="center">
+  <img src="docs/assets/tui-preview.svg" width="960" alt="Spanish blade menu with Gaming and Profile Guardian active">
+</p>
+
+## Highlights
+
+- **Read, write, verify.** Every control write is checked against a fresh reading. `blade -verificar` checks the
+  selected profile without applying it.
+- **Independent of Synapse.** Blade talks to the embedded controller over USB HID. The Profile Guardian
+  restores settings that drift after a power-source change or resume.
+- **Per-user operation.** Installation, normal operation, and the Guardian run without elevation or direct
+  registry edits. Windows can persist display changes through its display API, and saving the global NVIDIA
+  power setting may require elevation.
+- **Preview with `-simular`.** Exercise any CLI command or the interactive menu without changing hardware or tasks.
+
+## Quick Start & Installation
+
+Use Windows 10 or 11 with PowerShell 7 or newer on a Razer Blade 14 (2021, RZ09-0370).
+Run from the source checkout in PowerShell.
 
 ```powershell
 pwsh -File install.ps1
+blade -config
 ```
 
-Run it from the original blade folder, not from the installed copy (the installer refuses to
-run from there, because it would delete itself). It copies the program to
-`%LOCALAPPDATA%\Programs\Blade` and leaves a `blade.cmd` launcher in a user folder that is
-already on the PATH. To remove it: `pwsh -File install.ps1 -Uninstall` (run `blade -restaurar`
-first if you want the machine left as it was). `-Purge` goes with `-Uninstall` and also
-deletes the configuration, state and logs; on its own it is a usage error.
+The installer copies Blade to `%LOCALAPPDATA%\Programs\Blade` and puts `blade.cmd` in an existing user folder on
+`PATH`. Use `blade` from PowerShell or Command Prompt. The interactive interface is in Spanish.
 
-## Commands
+Run `blade -gaming` to apply Gaming, then `blade -verificar` to confirm the live settings.
 
-| Command | What it does |
-|---|---|
-| `blade -config` | Full interactive menu |
-| `blade -ultra` · `-gaming` · `-developer` · `-medio` · `-daily` · `-meeting` · `-eco` | Applies that profile. Every profile id is a command, including your own (`blade -cine`) |
-| `blade -perfil <id>` | Applies any profile by id |
-| `blade -verificar [id]` | Reads the machine and says, control by control, whether the profile (default: the last applied) is really in force; exit code 1 if anything differs. Changes nothing |
-| `blade -estado` (`-json`) | Current state of the machine |
-| `blade -monitor` | Live monitor: temperatures, fans, power draw |
-| `blade -ventilador auto\|max\|<rpm>` | Fans |
-| `blade -hz <n\|max\|min>` · `blade -brillo <0-100>` | Display |
-| `blade -carga <off\|50..80>` | Battery charge limit (experimental) |
-| `blade -set <control> <value>` · `blade -controles` | Any single setting |
-| `blade -guardian` | Shows the guardian: whether it is on, what has drifted from your last profile right now and its latest corrections |
-| `blade -guardian on\|off` · `pausa [min]` · `reanudar` | Switches the guardian on or off; pauses it for a while (60 minutes by default) or resumes it |
-| `blade -auto on\|off` | Applies a profile of your choice when the charger is plugged or unplugged (see `auto` in `config.json`); without an argument it shows the state |
-| `blade -doctor` | Diagnostics of every component (Synapse, AMD, guardian and the scheduled task included) |
-| `blade -probar` | Guided self-test: applies each profile, measures, and leaves everything as it was |
-| `blade -restaurar` | Goes back to the state the machine had before blade was used |
+> [!TIP]
+> Try `blade -gaming -simular` or `blade -config -simular` to preview changes. An unrecognised flag exits with
+> code 2 before applying any control changes.
 
-Add **`-simular`** to any command (also to `-config`) to see what would change without
-changing anything. An argument blade does not recognise is a usage error (exit code 2) and
-nothing is changed, so a mistyped `-simular` can never turn a simulation into a real change.
-
-Command words win over profile ids: a profile named like a command (`estado`) is applied with `-perfil <id>`. Exit codes: `0` everything went well, `1` a step failed, `2` usage error.
+> [!NOTE]
+> To restore the original hardware settings, run `blade -restaurar` before uninstalling. Then run
+> `pwsh -File install.ps1 -Uninstall` from the source checkout. Add `-Purge` to also delete configuration,
+> state, and logs. `-Purge` requires `-Uninstall`.
 
 ## Profiles
 
-| Id | Name | Windows power | CPU boost | Cooling | Razer mode (CPU / GPU) | NVIDIA | Fans | Display |
-|---|---|---|---|---|---|---|---|---|
-| `ultra` | Ultra rendimiento | Máximo rendimiento | Agresivo | Activa | Personalizado (Boost / Alto) | Máximo | Máximo | 165 Hz |
-| `gaming` | Gaming | Máximo rendimiento | Agresivo | Activa | Personalizado (Alto / Alto) | Máximo | Máximo | 165 Hz |
-| `developer` | Developer | Equilibrado | Eficiente agresivo | Activa | Personalizado (Alto / Bajo) | Normal | Automático | 165 Hz |
+| ID | Menu name | Windows power | CPU boost | Cooling | Razer CPU / GPU | NVIDIA | Fans | Display |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `ultra` | Ultra rendimiento | Máximo rendimiento | Agresivo | Activa | Boost / Alto | Máximo | Máximo | 165 Hz |
+| `gaming` | Gaming | Máximo rendimiento | Agresivo | Activa | Alto / Alto | Máximo | Máximo | 165 Hz |
+| `developer` | Developer | Equilibrado | Eficiente agresivo | Activa | Alto / Bajo | Normal | Automático | 165 Hz |
 | `medio` | Equilibrado | Equilibrado | Eficiente | Activa | Equilibrado | Normal | Automático | 165 Hz |
 | `daily` | Daily | Equilibrado | Eficiente | Pasiva | Equilibrado | Normal | Automático | 60 Hz |
-| `meeting` | Meeting | Equilibrado | Eficiente | Pasiva | Personalizado (Medio / Bajo) | Normal | Automático | 60 Hz |
-| `eco` | Ultra ahorro | Máxima eficiencia | Desactivado | Pasiva | Personalizado (Bajo / Bajo) | Normal | Automático | 60 Hz, brillo 50 % |
+| `meeting` | Meeting | Equilibrado | Eficiente | Pasiva | Medio / Bajo | Normal | Automático | 60 Hz |
+| `eco` | Ultra ahorro | Máxima eficiencia | Desactivado | Pasiva | Bajo / Bajo | Normal | Automático | 60 Hz · 50% |
 
-Energy saver on battery: 20 % for `ultra`, `gaming`, `developer` and `meeting`; 30 % for `medio` and
-`daily`; always for `eco`. A setting that a profile does not list is not touched.
+- **Energy Saver on battery** turns on at 20% for `ultra`, `gaming`, `developer`, and `meeting`, and at 30%
+  for `medio` and `daily`. It is always on for `eco`.
+- **AMD Vari-Bright** is off in `ultra`, `gaming`, and `developer`, and on in `eco`. `medio`, `daily`, and
+  `meeting` preserve the current value. Each profile applies only the settings it defines.
 
-AMD Vari-Bright (`amdVariBright`) is off in `ultra`, `gaming` and `developer`, and on in `eco`.
-The `medio`, `daily` and `meeting` profiles leave Vari-Bright as it is.
+## Commands
 
-After applying a profile, `blade -verificar` reads every control it sets and compares it with the
-target, so you do not need Synapse, AMD Software or Windows Settings to know it is in force.
+| Everyday command | Action |
+| --- | --- |
+| `blade -config` | Open the interactive menu |
+| `blade -gaming` | Apply Gaming |
+| `blade -estado` | Read current settings |
+| `blade -verificar` | Compare live settings with the last applied profile |
+| `blade -guardian` | Inspect the Guardian, current drift, and recent corrections |
 
-### Configuration
+<details>
+<summary><b>Full CLI Command Reference</b></summary>
 
-`%LOCALAPPDATA%\Blade\config.json` holds **only what you change**; it starts as
-`{ "version": 2, "profiles": {} }`. It is deep-merged over the built-in defaults, so a profile or
-setting you do not mention follows the built-in one, including the changes of later blade versions.
-`config.defaults.json` next to it is a full read-only reference (regenerated when blade is updated):
-copy a profile from there to change it.
+| Command | Action |
+| --- | --- |
+| `blade -config` | Open the interactive menu |
+| `blade -ultra`, `-gaming`, `-developer`, `-medio`, `-daily`, `-meeting`, `-eco` | Apply a built-in profile |
+| `blade -perfil <id>` | Apply a built-in or custom profile by ID |
+| `blade -verificar [id]` | Compare each profile control with live state. Defaults to the last applied profile. Exit 1 on a mismatch |
+| `blade -estado [-json]` | Read current settings and telemetry |
+| `blade -monitor` | Stream temperatures, fan speeds, and power draw |
+| `blade -ventilador auto\|max\|<rpm>` | Set fan mode or speed |
+| `blade -hz <n\|max\|min>` | Set display refresh rate |
+| `blade -brillo <0-100>` | Set display brightness |
+| `blade -carga <off\|50..80>` | Set the experimental battery charge limit |
+| `blade -set <control> <value>` | Apply one control, for example `blade -set amdVariBright off` |
+| `blade -controles` | List control IDs and values |
+| `blade -guardian` | Show Guardian state, drift, and the latest corrections |
+| `blade -guardian on\|off` | Enable or disable the Guardian |
+| `blade -guardian pausa [min]` | Pause for 1–1440 minutes. Defaults to 60 |
+| `blade -guardian reanudar` | Resume the Guardian |
+| `blade -auto [on\|off]` | Inspect or toggle automatic profile switching. Choose profiles in `config.json` or the Guardian menu |
+| `blade -doctor [-json]` | Diagnose components, including AMD, Synapse, the Guardian, and its task |
+| `blade -probar [-confirmar]` | Apply and measure each profile, then restore the starting settings. `-confirmar` skips confirmation |
+| `blade -restaurar` | Restore the saved original settings |
+| `blade -version` | Print the Blade version |
+| `blade -ayuda` | Show command help |
+
+Append `-simular` to preview changes. Custom profile IDs also work as commands, for example `blade -cine`.
+Command names take precedence over profile IDs. Use `blade -perfil <id>` when names collide.
+
+Exit codes are `0` for success, `1` for a failed operation or failed verification, and `2` for a usage error.
+
+</details>
+
+## Razer Synapse, Guardian & AMD
+
+**Synapse** runs in the background even when its window is closed. It reapplies its saved performance mode
+on AC/battery transitions, and its window displays that saved mode. Use `blade -verificar` to read back the
+live settings. The menu's confirmed **Cerrar Synapse** action stops the current user's `RazerAppEngine`
+processes and keyboard lighting effects until the next logon.
+
+**Profile Guardian** (`blade -guardian on`) reads the controls in `state.json` intent and repairs drift using one
+per-user scheduled task shared with `blade -auto`. Power-source and resume triggers wait 8 seconds. Unlock,
+logon when available, and periodic runs also check the state. The interval is 5 minutes by default (minimum 2).
+A control corrected three times within 30 minutes on timer runs is paused for two hours. Brightness and
+charge limit are outside Guardian scope. The Guardian screen shows drift, conflicts, and recent corrections,
+and provides pause, resume, and AC/battery profile selection.
+
+**AMD Vari-Bright** adjusts the panel backlight through ADL (`atiadlxx.dll`). On this hybrid configuration, the
+Radeon drives the panel and the RTX renders games. Use **AMD Radeon** in the menu or
+`blade -set amdVariBright on|off`. See the evidence and implementation contracts in [Design 1.1](docs/design-1.1.md).
+
+## Architecture
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#0B0F0D","primaryColor":"#111915","primaryTextColor":"#F3F6F4","primaryBorderColor":"#44D62C","lineColor":"#8DB9DA","fontFamily":"Consolas, monospace"}}}%%
+flowchart TD
+    entry["blade.ps1"]
+    cli["Blade.Cli"]
+    menu["Blade.Menu"]
+    ui["Blade.UI"]
+    engine["Blade.Engine"]
+    guardian["Blade.Guardian"]
+    windows["Blade.Windows"]
+    nvidia["Blade.Nvidia"]
+    razer["Blade.Razer"]
+    amd["Blade.Amd"]
+    native["Blade.Native.cs"]
+
+    entry --> cli & menu
+    menu --> ui
+    cli & menu --> engine & guardian
+    guardian --> engine
+    engine --> windows & nvidia & razer & amd
+    windows & nvidia & razer & amd --> native
+
+    classDef default fill:#111915,stroke:#44D62C,color:#F3F6F4
+    classDef boundary fill:#0B0F0D,stroke:#44D62C,stroke-width:2px,color:#F3F6F4
+    class entry,native boundary
+```
+
+The entry point parses and dispatches CLI requests. The menu and renderer consume engine results. The
+engine applies profiles through the control registry and the Guardian uses the same verified write path.
+Headless Guardian runs skip the UI modules.
+
+| Integration | Local interface |
+| --- | --- |
+| Windows power | Windows Power API (`powrprof.dll`) |
+| Display | `ChangeDisplaySettingsEx` with preflight validation, plus WMI for brightness |
+| NVIDIA | NVAPI global power management and local GPU telemetry |
+| Razer | Embedded controller over USB HID, with fan tachometer fallback for verification |
+| AMD | ADL for Vari-Bright |
+
+## Configuration (v2)
+
+Data lives in `%LOCALAPPDATA%\Blade`.
+
+| File | Purpose |
+| --- | --- |
+| `config.json` | User overrides merged over the built-in defaults |
+| `config.defaults.json` | Full generated reference, refreshed when Blade is updated |
+| `state.json` | Last profile, original settings, requested control values (intent), and Guardian state |
+| `blade.log` | Local diagnostic log |
+
+A new file starts with `{"version": 2, "profiles": {}}`. Copy only the fields you want to override.
 
 ```json
-{ "profiles": {
-    "eco":   { "settings": { "brightness": null } },
+{
+  "version": 2,
+  "profiles": {
+    "eco": { "settings": { "brightness": null } },
     "daily": null,
-    "cine":  { "name": "Cine", "settings": { "refreshRate": "min", "fan": "auto" } } } }
+    "cine": { "name": "Cine", "settings": { "refreshRate": "min", "fan": "auto" } }
+  }
+}
 ```
 
-A setting set to `null` means "this profile does not touch it"; a profile set to `null` is removed
-(hidden). A `config.json` written by blade 1.0 (`"version": 1`, a full copy of the old defaults) is
-moved to `config.v1.json` the first time 1.1 runs, and `blade -doctor` tells you about it; nothing
-is carried over automatically.
-## How it works
+A `null` setting removes it from the profile's writes. A `null` profile hides it. Unspecified fields inherit
+current defaults. The first 1.1 run archives a v1 file as `config.v1.json` and starts with fresh v2 defaults.
+`blade -doctor` reports the migration. Reapply any wanted overrides manually. Unreadable config or state is
+kept as `<file>.invalido` before defaults take over.
 
-| Component | Mechanism |
-|---|---|
-| Windows power | Power API (`powrprof.dll`): power mode and values of the active plan |
-| Display | `ChangeDisplaySettingsEx` (validated before applying) and WMI for brightness |
-| NVIDIA | NVAPI: the same global "Power management mode" setting as the NVIDIA panel (saving it needs an administrator console) |
-| Razer | Embedded controller over USB HID, with the protocol Synapse uses |
-| AMD | ADL (`atiadlxx.dll`): Vari-Bright of the panel; the rest of AMD Software does not matter on this laptop |
-
-Every change follows the same path: read, write, read back and compare. If the machine does
-not confirm the value, the step is reported as a failure. Restoring a saved state is verified
-the same way. For fans, the tachometer is the fallback check when the controller does not
-confirm the manual flag.
-
-### Razer Synapse and the guardian
-
-Razer Synapse keeps one performance mode for AC and another for battery and writes it again every time
-the charger is plugged or unplugged, so a profile can be undone seconds later. Synapse starts hidden at
-logon, so it is almost always running even with its window closed, and its window shows its own stored
-profile, never what is really in the controller: use `blade -verificar` instead.
-
-The **guardian** (`blade -guardian on`) fixes that. It remembers what you last asked blade for (a profile,
-or a single change) and, on every power-source change, on resume, on unlock, at logon and every few
-minutes (`guardian.intervalMinutes` in `config.json`, 5 by default, at least 2), re-reads those controls
-and puts back the ones that drifted. Brightness and the charge limit are not guarded: you change them by
-hand. If something reverts the same control on three timer runs within 30 minutes, the guardian leaves
-that control alone for two hours and says so. It is one scheduled task for your user (no administrator
-rights) that runs `blade -guardian-run` without opening a window; `blade -auto on` uses the same task.
-
-In `blade -config`, **Guardián de perfil** replaces the old automatic-switch screen. It shows drift,
-conflicts and recent corrections, lets you pause or resume the guardian, and includes the automatic
-switch controls for choosing the AC and battery profiles.
-
-The **Cerrar Synapse** menu action closes the `RazerAppEngine` processes until the next logon. This
-also stops keyboard lighting effects until the next logon.
-
-### AMD
-
-On this laptop the Radeon only drives the screen and the RTX draws the games, so the Adrenalin graphics
-profile does not change performance. The one AMD setting that matters is **Vari-Bright** (adaptive
-backlight: image and battery life, not speed); blade reads and sets it through AMD's ADL library
-(`blade -set amdVariBright on|off`). In `blade -config`, the **AMD Radeon** group lets you change
-Vari-Bright, and the **AMD** row in the status panel shows its current state.
-
-## Files
-
-```
-blade.ps1            entry point and command dispatch
-blade.cmd            launcher for cmd.exe
-install.ps1          installer / uninstaller
-lib/Blade.Core.ps1   log, results and the control registry with the read/write/verify cycle
-lib/Blade.Config.ps1 defaults, user overrides, config.defaults.json and state.json
-lib/Blade.Windows.ps1, Blade.Nvidia.ps1, Blade.Razer.ps1, Blade.Amd.ps1   one file per vendor
-lib/Blade.Engine.ps1 profiles, verification, restore, diagnostics, self-test
-lib/Blade.Guardian.ps1 guardian, automatic switch and their scheduled task
-lib/Blade.Cli.ps1    command-line grammar (aliases, modifiers, operand counts)
-lib/Blade.UI.ps1, Blade.Menu.ps1   console interface
-lib/Blade.Native.cs  native calls (compiled once and cached)
-docs/design-1.1.md   blade 1.1 design and engine interfaces
-tests/engine-tests.ps1   engine and command-line tests: reads and simulation only
-tests/ui-demo.ps1, menu-smoke.ps1   interface checks
-```
-
-User data is in `%LOCALAPPDATA%\Blade`: `config.json` (your overrides), `config.defaults.json` (reference), `state.json` (last profile, original state and what you last asked for), `blade.log`. A
-`config.json` or `state.json` that cannot be read is kept next to the original as
-`<file>.invalido` before the defaults take over.
-
-## Tests
+## Testing
 
 ```powershell
-pwsh -NoProfile -File tests\engine-tests.ps1
+pwsh -NoProfile -File tests/engine-tests.ps1
+pwsh -NoProfile -File tests/ui-demo.ps1
+pwsh -NoProfile -File tests/menu-smoke.ps1
 ```
 
-They never change the machine: hardware is read or simulated, writes are exercised on dummy
-controls, and the fan routes run against a fake embedded controller. Test data goes to a
-`blade-tests-*` folder under `%TEMP%`; the next run removes the ones earlier runs left.
+CI runs the UI suite in five variants, each in its own invocation.
+
+| Variant | Environment override |
+| --- | --- |
+| Default | Clear `NO_COLOR`, `BLADE_UI_ASCII`, and `BLADE_UI_WIDTH` |
+| No colour | `NO_COLOR=1` |
+| ASCII | `BLADE_UI_ASCII=1` |
+| Narrow | `BLADE_UI_WIDTH=72` |
+| Wide | `BLADE_UI_WIDTH=110` |
+
+Engine tests read hardware or use dummy controls and a fake EC. Menu smoke tests launch isolated
+simulated sessions. See [Testing in the contributor guide](CONTRIBUTING.md#testing) for the full local matrix.
+
+## Repository Layout
+
+| Path | Responsibility |
+| --- | --- |
+| `blade.ps1`, `blade.cmd`, `install.ps1` | Entry point, Command Prompt launcher, installer and uninstaller |
+| `lib/Blade.Cli.ps1`, `lib/Blade.Menu.ps1`, `lib/Blade.UI.ps1` | CLI grammar, interactive actions, terminal rendering |
+| `lib/Blade.Core.ps1`, `lib/Blade.Config.ps1` | Control registry, verified writes, native loader, config and state |
+| `lib/Blade.Engine.ps1`, `lib/Blade.Guardian.ps1` | Profiles, verification, diagnostics, restoration, and scheduled reconciliation |
+| `lib/Blade.Windows.ps1`, `lib/Blade.Nvidia.ps1`, `lib/Blade.Razer.ps1`, `lib/Blade.Amd.ps1` | Platform and vendor controls |
+| `lib/Blade.Native.cs` | Native interop, compiled once and cached |
+| `tests/` | Engine, UI gallery, and menu smoke suites |
+| `docs/`, `.github/` | Design, maintenance, assets, and repository workflows |
+
+## Documentation
+
+| Document | Scope |
+| --- | --- |
+| [Changelog](CHANGELOG.md) | Release history |
+| [Contributing](CONTRIBUTING.md) | Architecture boundaries, coding standards, and test workflow |
+| [Security](SECURITY.md) | Hardware safety, privilege boundaries, and private reporting |
+| [Design 1.1](docs/design-1.1.md) | Guardian, Synapse behaviour, and AMD implementation |
+| [Blade 14 maintenance](docs/mantenimiento-blade14.md) | Hardware maintenance notes |

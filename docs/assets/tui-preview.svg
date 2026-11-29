@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="580" viewBox="0 0 960 580"
+  role="img" aria-labelledby="title desc">
+  <title id="title">blade -config</title>
+  <desc id="desc">Menú de Blade con Gaming activo, el estado del equipo y el Guardián de perfil activado.</desc>
+  <style>
+    .accent { fill: #44D62C; }
+    .ok { fill: #6FD35B; }
+    .info { fill: #8DB9DA; }
+    .muted { fill: #8A949C; }
+    .selected { fill: #051005; font-weight: 700; }
+    .heading { font-weight: 700; }
+  </style>
+  <defs>
+    <clipPath id="window">
+      <rect width="960" height="580" rx="12"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#window)" fill="#F3F6F4" font-family="Consolas, 'Cascadia Mono', 'SFMono-Regular', monospace">
+    <rect width="960" height="580" fill="#0C100E"/>
+    <rect width="960" height="34" fill="#161D19"/>
+    <path d="M0 34.5H960" stroke="#1E2B23"/>
+    <path d="M20 10h18v13H20z" fill="#0C100E" stroke="#4E575E"/>
+    <path d="m23 13 3 3-3 3m5 0h5" fill="none" stroke="#44D62C" stroke-linecap="round"/>
+    <text x="49" y="22" font-size="13">Windows Terminal — blade -config</text>
+    <g fill="none" stroke="#8A949C" stroke-linecap="round">
+      <path d="M851 17H860M887 12h9v9h-9zM926 12l9 9m0-9-9 9"/>
+    </g>
+
+    <rect x="32" y="49" width="92" height="23" rx="3" fill="#44D62C"/>
+    <text x="43" y="65" font-size="14" class="selected">[ BLADE ]</text>
+    <text x="137" y="65" font-size="14" class="muted">Razer Blade 14 (2021) · Ryzen 9 5900HX · RTX 3070</text>
+
+    <rect x="32.5" y="92.5" width="895" height="101" rx="3" fill="none" stroke="#4E575E"/>
+    <path d="M463.5 104V183" stroke="#1E2B23"/>
+    <rect x="44" y="83" width="68" height="17" fill="#0C100E"/>
+    <text x="49" y="97" font-size="13" class="accent heading">ESTADO</text>
+    <g font-size="14">
+      <text x="49" y="122" class="muted">Perfil</text>
+      <text x="146" y="122" class="accent" xml:space="preserve">Gaming</text>
+      <text x="482" y="122" class="muted">Energía</text>
+      <text x="610" y="122" class="ok" xml:space="preserve">Corriente 100 %  ■■■■■■</text>
+      <text x="49" y="137" class="muted">Windows</text>
+      <text x="146" y="137" class="info" xml:space="preserve">Máximo rendimiento</text>
+      <text x="482" y="137" class="muted">Turbo</text>
+      <text x="610" y="137" xml:space="preserve">Agresivo</text>
+      <text x="49" y="152" class="muted">Pantalla</text>
+      <text x="146" y="152" xml:space="preserve">165 Hz · brillo 80 %</text>
+      <text x="482" y="152" class="muted">Ventiladores</text>
+      <text x="610" y="152" xml:space="preserve">Máximo 5 300 rpm</text>
+      <text x="49" y="167" class="muted">GPU</text>
+      <text x="146" y="167" xml:space="preserve">68 °C · 31 W</text>
+      <text x="482" y="167" class="muted">Razer</text>
+      <text x="610" y="167" xml:space="preserve">Personalizado</text>
+      <text x="49" y="182" class="muted">AMD</text>
+      <text x="146" y="182" class="ok" xml:space="preserve">Vari-Bright desactivado</text>
+      <text x="482" y="182" class="muted">Synapse</text>
+      <text x="610" y="182" class="info" xml:space="preserve">En segundo plano</text>
+    </g>
+
+    <g font-size="12">
+      <path d="M32 213H928" stroke="#1E2B23"/>
+      <text x="32" y="210" class="accent heading">PERFILES</text>
+      <text x="39" y="223" xml:space="preserve"><tspan class="accent">  [1]</tspan><tspan x="90">Ultra rendimiento</tspan></text>
+      <text x="390" y="223" class="muted">Potencia máxima</text>
+      <rect x="32" y="226" width="896" height="13" rx="1" fill="#44D62C"/>
+      <text x="39" y="236" class="selected" xml:space="preserve"><tspan class="selected">► [2]</tspan><tspan x="90">Gaming</tspan></text>
+      <text x="390" y="236" class="selected">Alto rendimiento para jugar</text>
+      <text x="914" y="236" text-anchor="end" class="selected heading">ACTIVO</text>
+      <text x="39" y="249" xml:space="preserve"><tspan class="accent">  [3]</tspan><tspan x="90">Developer</tspan></text>
+      <text x="390" y="249" class="muted">Compilación y multitarea</text>
+      <text x="39" y="262" xml:space="preserve"><tspan class="accent">  [4]</tspan><tspan x="90">Equilibrado</tspan></text>
+      <text x="390" y="262" class="muted">Rendimiento y consumo equilibrados</text>
+      <text x="39" y="275" xml:space="preserve"><tspan class="accent">  [5]</tspan><tspan x="90">Daily</tspan></text>
+      <text x="390" y="275" class="muted">Uso diario a 60 Hz</text>
+      <text x="39" y="288" xml:space="preserve"><tspan class="accent">  [6]</tspan><tspan x="90">Meeting</tspan></text>
+      <text x="390" y="288" class="muted">Videollamadas con ventilación automática</text>
+      <text x="39" y="301" xml:space="preserve"><tspan class="accent">  [7]</tspan><tspan x="90">Ultra ahorro</tspan></text>
+      <text x="390" y="301" class="muted">Autonomía y brillo al 50 %</text>
+      <path d="M32 317H928" stroke="#1E2B23"/>
+      <text x="32" y="314" class="accent heading">AJUSTES FINOS</text>
+      <text x="39" y="327" xml:space="preserve"><tspan class="accent">  [V]</tspan><tspan x="90">Ventiladores y modo Razer</tspan></text>
+      <text x="390" y="327" class="muted">Velocidad y niveles de rendimiento</text>
+      <text x="39" y="340" xml:space="preserve"><tspan class="accent">  [L]</tspan><tspan x="90">Pantalla</tspan></text>
+      <text x="390" y="340" class="muted">Frecuencia de refresco y brillo</text>
+      <text x="39" y="353" xml:space="preserve"><tspan class="accent">  [W]</tspan><tspan x="90">Energía de Windows</tspan></text>
+      <text x="390" y="353" class="muted">Modo de energía y turbo</text>
+      <text x="39" y="366" xml:space="preserve"><tspan class="accent">  [N]</tspan><tspan x="90">GPU NVIDIA</tspan></text>
+      <text x="390" y="366" class="muted">Modo de energía de la GPU dedicada</text>
+      <text x="39" y="379" xml:space="preserve"><tspan class="accent">  [A]</tspan><tspan x="90">AMD Radeon</tspan></text>
+      <text x="390" y="379" class="muted">Retroiluminación adaptativa Vari-Bright</text>
+      <text x="39" y="392" xml:space="preserve"><tspan class="accent">  [B]</tspan><tspan x="90">Batería</tspan></text>
+      <text x="390" y="392" class="muted">Límite de carga y estado de la batería</text>
+      <path d="M32 408H928" stroke="#1E2B23"/>
+      <text x="32" y="405" class="accent heading">HERRAMIENTAS</text>
+      <text x="39" y="418" xml:space="preserve"><tspan class="accent">  [M]</tspan><tspan x="90">Monitor en vivo</tspan></text>
+      <text x="390" y="418" class="muted">Temperaturas, ventiladores, carga y consumo en tiempo real</text>
+      <text x="39" y="431" xml:space="preserve"><tspan class="accent">  [E]</tspan><tspan x="90">Verificar perfil</tspan></text>
+      <text x="390" y="431" class="muted">Comprueba que el último perfil aplicado sigue en vigor en el equipo</text>
+      <text x="39" y="444" xml:space="preserve"><tspan class="accent">  [G]</tspan><tspan x="90">Guardián de perfil</tspan></text>
+      <text x="390" y="444" class="muted">Vigila el perfil y el cambio automático corriente / batería</text>
+      <text x="914" y="444" text-anchor="end" class="accent heading">ACTIVADO</text>
+      <text x="39" y="457" xml:space="preserve"><tspan class="accent">  [S]</tspan><tspan x="90">Cerrar Synapse</tspan></text>
+      <text x="390" y="457" class="muted">Cierra Synapse hasta el próximo inicio de sesión</text>
+      <text x="914" y="457" text-anchor="end" class="info heading">EN MARCHA</text>
+      <text x="39" y="470" xml:space="preserve"><tspan class="accent">  [D]</tspan><tspan x="90">Diagnóstico</tspan></text>
+      <text x="390" y="470" class="muted">Comprueba controladores, permisos y sensores</text>
+      <text x="39" y="483" xml:space="preserve"><tspan class="accent">  [P]</tspan><tspan x="90">Autoprueba guiada</tspan></text>
+      <text x="390" y="483" class="muted">Aplica cada perfil, mide el resultado y lo deja todo como estaba</text>
+      <text x="39" y="496" xml:space="preserve"><tspan class="accent">  [R]</tspan><tspan x="90">Restaurar estado original</tspan></text>
+      <text x="390" y="496" class="muted">Devuelve el equipo a su estado anterior</text>
+      <text x="39" y="509" xml:space="preserve"><tspan class="accent">  [O]</tspan><tspan x="90">Guardar el estado actual como original</tspan></text>
+      <text x="390" y="509" class="muted">Sustituye el estado original guardado</text>
+      <text x="39" y="522" xml:space="preserve"><tspan class="accent">  [F]</tspan><tspan x="90">Aplicaciones del fabricante</tspan></text>
+      <text x="390" y="522" class="muted">Abre las herramientas del fabricante</text>
+      <text x="39" y="535" xml:space="preserve"><tspan class="accent">  [H]</tspan><tspan x="90">Ayuda</tspan></text>
+      <text x="390" y="535" class="muted">Comandos y ejemplos</text>
+      <text x="39" y="548" xml:space="preserve"><tspan class="accent">  [Q]</tspan><tspan x="90">Salir</tspan></text>
+    </g>
+
+    <path d="M32 558.5H928" stroke="#4E575E"/>
+    <text x="32" y="572" font-size="12" class="muted">↑↓ mover · Enter seleccionar · Tecla acceso directo · Esc salir</text>
+  </g>
+  <rect x=".5" y=".5" width="959" height="579" rx="12" fill="none" stroke="#4E575E"/>
+</svg>
